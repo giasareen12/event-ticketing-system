@@ -60,7 +60,7 @@ event_ticketing_system/
 
 ## Author
 Gia Sareen
-CS348 - Fall 2024
+CS348 - Fall 2025
 ```
 
 ### **Create `requirements.txt`**
