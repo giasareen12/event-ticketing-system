@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Manage Events</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #eee;
+        }
+        .btn {
+            padding: 5px 10px;
+            text-decoration: none;
+            background-color: #0066cc;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-back {
+            background-color: #666;
+        }
+        .btn-edit {
+            background-color: #28a745;
+        }
+        .btn-delete {
+            background-color: #dc3545;
+        }
+        .alert {
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ccc;
+        }
+        .alert-success {
+            background-color: #d4edda;
+        }
+        .alert-error {
+            background-color: #f8d7da;
+        }
+    </style>
+</head>
+<body>
+    <h1>Manage Events</h1>
+    <p>
+        <a href="/" class="btn btn-back">← Home</a>
+        <a href="/events/new" class="btn">+ New Event</a>
+    </p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% if events %}
+        <table>
+            <tr>
+                <th>Event Name</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Venue</th>
+                <th>Category</th>
+                <th>Tickets Sold</th>
+                <th>Capacity</th>
+                <th>Price</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+            {% for event in events %}
+            <tr>
+                <td>{{ event[1] }}</td>
+                <td>{{ event[2] }}</td>
+                <td>{{ event[3] }}</td>
+                <td>{{ event[4] }}</td>
+                <td>{{ event[5] }}</td>
+                <td>{{ event[6] }}</td>
+                <td>{{ event[7] }}</td>
+                <td>${{ "%.2f"|format(event[8]) }}</td>
+                <td>{{ event[9] }}</td>
+                <td>
+                    <a href="/events/edit/{{ event[0] }}" class="btn btn-edit">Edit</a>
+                    <form method="POST" action="/events/delete/{{ event[0] }}" style="display:inline;"
+                          onsubmit="return confirm('Delete this event?');">
+                        <button type="submit" class="btn btn-delete">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p>No events found.</p>
+        <p><a href="/events/new" class="btn">+ Create First Event</a></p>
+    {% endif %}
+</body>
+</html>

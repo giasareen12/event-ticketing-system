@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{% if event %}Edit{% else %}New{% endif %} Event</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+        }
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 5px;
+            margin-top: 5px;
+            font-size: 14px;
+        }
+        textarea {
+            height: 80px;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .checkbox-group {
+            border: 1px solid #ccc;
+            padding: 10px;
+            max-height: 150px;
+            overflow-y: auto;
+            margin-top: 5px;
+        }
+        .checkbox-item {
+            margin: 5px 0;
+        }
+        .btn {
+            padding: 8px 15px;
+            margin-top: 20px;
+            margin-right: 10px;
+            background-color: #0066cc;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-secondary {
+            background-color: #666;
+            text-decoration: none;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <h1>{% if event %}Edit Event{% else %}New Event{% endif %}</h1>
+    <p><a href="/events" class="btn btn-secondary">← Back</a></p>
+
+    <form method="POST">
+        <label>Event Name *</label>
+        <input type="text" name="event_name" value="{% if event %}{{ event[1] }}{% endif %}" required>
+
+        <label>Description</label>
+        <textarea name="description">{% if event %}{{ event[2] }}{% endif %}</textarea>
+
+        <div class="form-row">
+            <div>
+                <label>Event Date *</label>
+                <input type="date" name="event_date" value="{% if event %}{{ event[3] }}{% endif %}" required>
+            </div>
+            <div>
+                <label>Event Time *</label>
+                <input type="time" name="event_time" value="{% if event %}{{ event[4] }}{% endif %}" required>
+            </div>
+        </div>
+
+        <label>Duration (minutes)</label>
+        <input type="number" name="duration_minutes" value="{% if event %}{{ event[5] }}{% endif %}" min="1">
+
+        <label>Venue *</label>
+        <select name="venue_id" required>
+            <option value="">-- Select Venue --</option>
+            {% for venue in venues %}
+                <option value="{{ venue[0] }}" {% if event and event[6] == venue[0] %}selected{% endif %}>
+                    {{ venue[1] }} - {{ venue[2] }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label>Category *</label>
+        <select name="category_id" required>
+            <option value="">-- Select Category --</option>
+            {% for category in categories %}
+                <option value="{{ category[0] }}" {% if event and event[7] == category[0] %}selected{% endif %}>
+                    {{ category[1] }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <div class="form-row">
+            <div>
+                <label>Total Capacity *</label>
+                <input type="number" name="total_capacity" value="{% if event %}{{ event[8] }}{% endif %}" min="1" required>
+            </div>
+            <div>
+                <label>Base Price ($) *</label>
+                <input type="number" name="base_price" step="0.01" value="{% if event %}{{ event[10] }}{% endif %}" min="0" required>
+            </div>
+        </div>
+
+        <label>Status *</label>
+        <select name="status" required>
+            <option value="upcoming" {% if event and event[11] == 'upcoming' %}selected{% endif %}>Upcoming</option>
+            <option value="ongoing" {% if event and event[11] == 'ongoing' %}selected{% endif %}>Ongoing</option>
+            <option value="completed" {% if event and event[11] == 'completed' %}selected{% endif %}>Completed</option>
+            <option value="cancelled" {% if event and event[11] == 'cancelled' %}selected{% endif %}>Cancelled</option>
+        </select>
+
+        <label>Promoters</label>
+        <div class="checkbox-group">
+            {% for promoter in promoters %}
+                <div class="checkbox-item">
+                    <input type="checkbox" id="promoter_{{ promoter[0] }}" name="promoter_ids" value="{{ promoter[0] }}"
+                           {% if event and promoter[0] in current_promoters %}checked{% endif %}>
+                    <label for="promoter_{{ promoter[0] }}" style="display:inline; font-weight:normal;">{{ promoter[1] }}</label>
+                </div>
+            {% endfor %}
+        </div>
+
+        <button type="submit" class="btn">{% if event %}Update Event{% else %}Create Event{% endif %}</button>
+        <a href="/events" class="btn btn-secondary">Cancel</a>
+    </form>
+</body>
+</html>

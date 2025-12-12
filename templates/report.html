@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Event Reports</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+        }
+        .filters {
+            border: 1px solid #ccc;
+            padding: 20px;
+            margin: 20px 0;
+            background-color: #f9f9f9;
+        }
+        label {
+            display: block;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        input, select {
+            padding: 5px;
+            margin-top: 5px;
+            font-size: 14px;
+        }
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .btn {
+            padding: 8px 15px;
+            margin-top: 10px;
+            background-color: #0066cc;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-secondary {
+            background-color: #666;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .stat {
+            border: 1px solid #ccc;
+            padding: 15px;
+            text-align: center;
+        }
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #0066cc;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #eee;
+        }
+    </style>
+</head>
+<body>
+    <h1>Event Reports</h1>
+    <p><a href="/" class="btn btn-secondary">← Home</a></p>
+
+    <div class="filters">
+        <h2>Filter Events</h2>
+        <form method="POST">
+            <div class="filter-grid">
+                <div>
+                    <label>Start Date</label>
+                    <input type="date" name="start_date">
+                </div>
+                <div>
+                    <label>End Date</label>
+                    <input type="date" name="end_date">
+                </div>
+                <div>
+                    <label>Venue</label>
+                    <select name="venue_id">
+                        <option value="">All Venues</option>
+                        {% for venue in venues %}
+                            <option value="{{ venue[0] }}">{{ venue[1] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label>Category</label>
+                    <select name="category_id">
+                        <option value="">All Categories</option>
+                        {% for category in categories %}
+                            <option value="{{ category[0] }}">{{ category[1] }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label>Status</label>
+                    <select name="status">
+                        <option value="">All Statuses</option>
+                        <option value="upcoming">Upcoming</option>
+                        <option value="ongoing">Ongoing</option>
+                        <option value="completed">Completed</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="btn">Generate Report</button>
+        </form>
+    </div>
+
+    {% if filters_applied and events %}
+    <div class="stats">
+        <div class="stat">
+            <div class="stat-value">{{ stats.total_events }}</div>
+            <div>Total Events</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value">${{ "%.2f"|format(stats.avg_price) }}</div>
+            <div>Avg Price</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value">{{ "%.0f"|format(stats.avg_tickets_sold) }}</div>
+            <div>Avg Tickets Sold</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value">${{ "{:,.0f}".format(stats.total_revenue) }}</div>
+            <div>Total Revenue</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value">{{ "%.1f"|format(stats.avg_capacity_utilization) }}%</div>
+            <div>Capacity Util.</div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if filters_applied %}
+        <h2>Results ({{ events|length }} events found)</h2>
+        {% if events %}
+        <table>
+            <tr>
+                <th>Event Name</th>
+                <th>Date</th>
+                <th>Venue</th>
+                <th>Category</th>
+                <th>Tickets Sold</th>
+                <th>Revenue</th>
+                <th>Capacity %</th>
+                <th>Status</th>
+            </tr>
+            {% for event in events %}
+            <tr>
+                <td>{{ event[1] }}</td>
+                <td>{{ event[2] }}</td>
+                <td>{{ event[4] }}</td>
+                <td>{{ event[5] }}</td>
+                <td>{{ event[6] }} / {{ event[7] }}</td>
+                <td>${{ "{:,.2f}".format(event[10]) }}</td>
+                <td>{{ "%.1f"|format(event[11]) }}%</td>
+                <td>{{ event[9] }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+        <p>No events match your filters.</p>
+        {% endif %}
+    {% else %}
+        <p>Select filters above and click "Generate Report" to view results.</p>
+    {% endif %}
+</body>
+</html>
