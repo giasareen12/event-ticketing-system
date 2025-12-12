@@ -59,7 +59,7 @@ event_ticketing_system/
 - **Transactions:** Multi-step operations with proper isolation levels
 
 ## Author
-[Your Name]
+Gia Sareen
 CS348 - Fall 2024
 ```
 
